@@ -69,6 +69,8 @@ fi
 
 mkdir -p $OUTPUT
 
+echo "ASSEMBLE performance-analyzer VERSION: $VERSION    QUALIFIER: $QUALIFIER"
+
 ./gradlew assemble --no-daemon --refresh-dependencies -DskipTests=true -Dopensearch.version=$VERSION -Dbuild.snapshot=$SNAPSHOT -Dbuild.version_qualifier=$QUALIFIER
 
 zipPath=$(find . -path \*build/distributions/*.zip)

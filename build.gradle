@@ -7,6 +7,7 @@ buildscript {
 
     ext {
         opensearch_version = System.getProperty("opensearch.version", "1.3.14-SNAPSHOT")
+        buildVersionQualifier = System.getProperty("build.version_qualifier", "")
     }
 
     // Used to resolve build file dependencies
@@ -49,8 +50,8 @@ ext {
     isSnapshot = "true" == System.getProperty("build.snapshot", "true")
 
     // The RCA branch that will be built. Default branch is main.
-    rcaProjectRepo = System.getProperty("performance-analyzer-rca.repo", "https://github.com/opensearch-project/performance-analyzer-rca.git")
-    rcaProjectBranch = System.getProperty("performance-analyzer-rca.branch", "1.3")
+    rcaProjectRepo = System.getProperty("performance-analyzer-rca.repo", "https://github.com/eliatra-opensearch-enterprise-distro/performance-analyzer-rca")
+    rcaProjectBranch = System.getProperty("performance-analyzer-rca.branch", "1.3.x-ee")
 
     // If true, then the build will clone the RCA Project into $rcaProjectDir
     cloneRcaProject = "true" == System.getProperty("performance-analyzer-rca.build", "true")
@@ -61,7 +62,20 @@ ext {
 
 allprojects {
     group = "org.opensearch"
-    version = opensearch_version - '-SNAPSHOT' + '.0'
+
+    //### opensearch_version 1.3.14-ee1
+    logger.error("### opensearch_version ${opensearch_version}")
+
+    version = opensearch_version.tokenize('-')[0] + '.0'
+
+    logger.error("### version prequal ${version}")
+    
+    if (buildVersionQualifier) {
+        version += "-${buildVersionQualifier}"
+    }
+
+    logger.error("### version postqual ${version}")
+
     if (isSnapshot) {
         version += "-SNAPSHOT"
     }
@@ -366,11 +380,25 @@ task buildRca() {
     doLast {
         exec {
             workingDir("$rcaProjectDir")
-            commandLine './gradlew', 'build', '-x', 'test', "-Dopensearch.version=${opensearch_version}", "-Dbuild.snapshot=${isSnapshot}"
+        
+            if (buildVersionQualifier == null || buildVersionQualifier == '' || buildVersionQualifier == 'null') {
+                commandLine './gradlew', 'build', '-x', 'test', "-Dopensearch.version=${opensearch_version}", "-Dbuild.snapshot=${isSnapshot}"
+            }
+            else {
+                commandLine './gradlew', 'build', '-x', 'test', "-Dopensearch.version=${opensearch_version}", "-Dbuild.snapshot=${isSnapshot}", "-Dbuild.version_qualifier=${buildVersionQualifier}"
+            }
+        
         }
         exec {
             workingDir("$rcaProjectDir")
-            commandLine './gradlew', 'publishToMavenLocal', "-Dopensearch.version=${opensearch_version}", "-Dbuild.snapshot=${isSnapshot}"
+        
+            if (buildVersionQualifier == null || buildVersionQualifier == '' || buildVersionQualifier == 'null') {
+                commandLine './gradlew', 'publishToMavenLocal', "-Dopensearch.version=${opensearch_version}", "-Dbuild.snapshot=${isSnapshot}"
+            }
+            else {
+                commandLine './gradlew', 'publishToMavenLocal', "-Dopensearch.version=${opensearch_version}", "-Dbuild.snapshot=${isSnapshot}", "-Dbuild.version_qualifier=${buildVersionQualifier}"
+            }
+        
         }
         exec {
             def licenseDir = "$projectDir/licenses"
