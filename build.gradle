@@ -79,9 +79,9 @@ spotbugsTest {
 
 ext {
     // The RCA branch that will be built. Default branch is 2.11 for 2.11 branch.
-    rcaProjectRepo = System.getProperty("performance-analyzer-rca.repo", "https://github.com/opensearch-project/performance-analyzer-rca.git")
+    rcaProjectRepo = System.getProperty("performance-analyzer-rca.repo", "https://github.com/eliatra-opensearch-enterprise-distro/performance-analyzer-rca.git")
     rcaProjectFetch = System.getProperty("performance-analyzer-rca.fetch", "origin")
-    rcaProjectBranch = System.getProperty("performance-analyzer-rca.branch", "${rcaProjectFetch}/2.11")
+    rcaProjectBranch = System.getProperty("performance-analyzer-rca.branch", "${rcaProjectFetch}/2.11.x-ee")
 
     // If true, then the build will clone the RCA Project into $rcaProjectDir
     cloneRcaProject = "true" == System.getProperty("performance-analyzer-rca.build", "true")
